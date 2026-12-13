@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>Campus satellite imagery</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>html,body,#earth{padding:0;margin:0;width:100%;height:100%;background:transparent;overflow:hidden}.leaflet-tile{position:absolute;left:0;top:0}.leaflet-control-container{display:none}</style>
+</head><body>
+<div id="earth"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/esri-leaflet@3.0.17/dist/esri-leaflet.js"></script>
+<script>
+// Static campus bounds independent of the viewer. Attribution is shown by the parent.
+const earth=L.map('earth',{zoomControl:false,attributionControl:false,zoomAnimation:false,fadeAnimation:false,keyboard:false,dragging:false,scrollWheelZoom:false,touchZoom:false,doubleClickZoom:false})
+const center=earth.project([12.36,76.595],18).add([400,-600])
+earth.setView(earth.unproject(center,18),18)
+const service=L.esri.tiledMapLayer({url:'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',maxZoom:19,detectRetina:false})
+let ok=0,miss=0
+service.on('tileload',()=>ok++)
+service.on('tileerror',()=>miss++)
+service.on('load',()=>{
+ if(ok>0&&miss===0)parent.postMessage('campus-image-ready','*')
+})
+service.addTo(earth)
+</script></body></html>
